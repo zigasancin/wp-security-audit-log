@@ -55,6 +55,11 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_2FA_Sensor' ) ) {
 				// \add_action( 'delete_user_meta', array( __CLASS__, 'user_deletions_trigger' ), 10, 4 );
 
 				// \add_action( 'wp_2fa_user_is_unlocked', array( __CLASS__, 'user_unlock_trigger' ) );
+
+				\add_action( WP_2FA_PREFIX . 'backup_codes_generated', array( __CLASS__, 'backup_codes_generated' ), 10, 2 );
+				\add_action( WP_2FA_PREFIX . 'backup_code_login', array( __CLASS__, 'backup_code_login' ), 10, 2 );
+				\add_action( WP_2FA_PREFIX . 'method_has_been_set', array( __CLASS__, 'method_has_been_set' ), 10, 2 );
+				\add_action( WP_2FA_PREFIX . 'after_method_is_removed', array( __CLASS__, 'after_method_is_removed' ) );
 			}
 		}
 
@@ -323,5 +328,79 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_2FA_Sensor' ) ) {
 		// );
 		// Alert_Manager::trigger_event( $alert_code, $variables );
 		// }
+
+		/**
+		 * Triggers event when backup codes are generated.
+		 *
+		 * @param \WP_User $user         WP_User object.
+		 * @param array   $hashed_codes Array of hashed backup codes.
+		 *
+		 * @return void
+		 *
+		 * @since 5.5.0
+		 */
+		public static function backup_codes_generated( $user, $hashed_codes ) {
+			$alert_code = 7813;
+			$variables = array(
+				'HashedBackupCodes' => implode( ', ', $hashed_codes ),
+				'EditUserLink'      => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+			);
+			Alert_Manager::trigger_event( $alert_code, $variables );
+		}
+
+		/**
+		 * Triggers event when a backup code is used for login.
+		 *
+		 * @param \WP_User $user        WP_User object.
+		 * @param string  $hashed_code Hashed backup code.
+		 *
+		 * @return void
+		 *
+		 * @since 5.5.0
+		 */
+		public static function backup_code_login( $user, $hashed_code ) {
+			$alert_code = 7814;
+			$variables = array(
+				'HashedBackupCode' => $hashed_code,
+				'EditUserLink'     => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+			);
+			Alert_Manager::trigger_event( $alert_code, $variables );
+		}
+
+		/**
+		 * Triggers event when a 2FA method is configured.
+		 *
+		 * @param string  $method Method object.
+		 * @param \WP_User $user   WP_User object.
+		 *
+		 * @return void
+		 *
+		 * @since 5.5.0
+		 */
+		public static function method_has_been_set( $method, $user ) {
+			$alert_code = 7815;
+			$variables = array(
+				'Method'       => sanitize_text_field( $method ),
+				'EditUserLink' => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+			);
+			Alert_Manager::trigger_event( $alert_code, $variables );
+		}
+
+		/**
+		 * Triggers event when a 2FA method is removed.
+		 *
+		 * @param \WP_User $user WP_User object.
+		 *
+		 * @return void
+		 *
+		 * @since 5.5.0
+		 */
+		public static function after_method_is_removed( $user ) {
+			$alert_code = 7816;
+			$variables = array(
+				'EditUserLink' => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+			);
+			Alert_Manager::trigger_event( $alert_code, $variables );
+		}
 	}
 }

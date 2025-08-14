@@ -132,6 +132,52 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Alerts\WP_2FA_Custom_Alerts' ) ) {
 					'2fa',
 					'unblocked',
 				),
+				7813 => array(
+					7813,
+					WSAL_MEDIUM,
+					esc_html__( 'A WP 2FA user configured backup codes', 'wp-security-audit-log' ),
+					__( 'The user %user% configured backup codes.', 'wp-security-audit-log' ),
+					array(
+						__( 'Hashed Backup Codes', 'wp-security-audit-log' ) => '%HashedBackupCodes%',
+					),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					'2fa',
+					'created',
+				),
+				7814 => array(
+					7814,
+					WSAL_MEDIUM,
+					esc_html__( 'A WP 2FA user used a backup code for login', 'wp-security-audit-log' ),
+					__( 'The user %user% used a backup code for login.', 'wp-security-audit-log' ),
+					array(
+						__( 'Hashed Backup Code', 'wp-security-audit-log' ) => '%HashedBackupCode%',
+					),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					'2fa',
+					'modified',
+				),
+				7815 => array(
+					7815,
+					WSAL_MEDIUM,
+					esc_html__( 'A WP 2FA user set up a 2FA method', 'wp-security-audit-log' ),
+					__( 'The user %user% set up a 2FA method.', 'wp-security-audit-log' ),
+					array(
+						__( 'Method', 'wp-security-audit-log' ) => '%Method%',
+					),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					'2fa',
+					'created',
+				),
+				7816 => array(
+					7816,
+					WSAL_MEDIUM,
+					esc_html__( 'A WP 2FA user removed a 2FA method', 'wp-security-audit-log' ),
+					__( 'The user %user% removed a 2FA method.', 'wp-security-audit-log' ),
+					array(),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					'2fa',
+					'removed',
+				),
 			);
 		}
 
